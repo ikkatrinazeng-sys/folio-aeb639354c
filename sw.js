@@ -1,8 +1,13 @@
 const home=self.registration.scope
-const prefix='folio:'+home+':',version=prefix+'2925625b9634'
+const prefix='folio:'+home+':',version=prefix+'c721b5ad4a97'
 self.addEventListener('install',ev=>ev.waitUntil((async()=>{
  const cache=await caches.open(version)
- await cache.add(new Request(home,{cache:'reload'}))
+ const response=await fetch(home+'?v='+version.slice(-12),{cache:'no-store'})
+ if(!response.ok)throw Error('Network unavailable')
+ const data=await response.clone().arrayBuffer()
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data))).map(x=>x.toString(16).padStart(2,'0')).join('')
+ if(!hash.startsWith(version.slice(-12)))throw Error('Update still publishing')
+ await cache.put(home,response)
  await self.skipWaiting()
 })()))
 self.addEventListener('activate',ev=>ev.waitUntil((async()=>{
