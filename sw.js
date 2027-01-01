@@ -1,5 +1,5 @@
 const home=self.registration.scope
-const prefix='folio:'+home+':',version=prefix+'00b5001c4867'
+const prefix='folio:'+home+':',version=prefix+'6ae81836976e'
 self.addEventListener('install',ev=>ev.waitUntil((async()=>{
  const cache=await caches.open(version)
  const response=await fetch(home+'?v='+version.slice(-12),{cache:'no-store'})
